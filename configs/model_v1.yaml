@@ -1,0 +1,72 @@
+project:
+  name: noise-aware-multimodal-emotion
+  version: v1
+  task: arousal_valence_binary_classification
+
+speech:
+  encoder: wavlm
+  pretrained_model_name_or_path: null
+  freeze_encoder: true
+  unfreeze_last_n_layers: 0
+  exclude_embedding_output: true
+  preserve_time_dimension: true
+
+physiology:
+  channels: []
+  require_channel_metadata: true
+  preserve_time_dimension: true
+  normalization: layer_norm
+
+fusion:
+  backend: fusion_token
+  available_backends:
+    - fusion_token
+    - bidirectional_cross_attention
+  fixed_average: false
+  use_quality_priors: true
+  learned_correction_bounded: true
+
+classifier:
+  tasks:
+    arousal:
+      num_classes: 2
+    valence:
+      num_classes: 2
+  quadrant:
+    mode: derived
+    class_order:
+      - LALV
+      - HALV
+      - LAHV
+      - HAHV
+
+loss:
+  type: class_weighted_cross_entropy
+  arousal_weight: 1.0
+  valence_weight: 1.0
+  speech_aux_weight: 0.1
+  physio_aux_weight: 0.1
+  focal:
+    enabled: false
+
+training:
+  seed: 42
+  participant_independent_split: true
+  session_independent_split: true
+  device: cpu
+
+labels:
+  protocol: official_mid_high
+  available_protocols:
+    official_mid_high:
+      low: [1, 2]
+      high: [3, 4, 5]
+      ignored: []
+    strict_drop_mid:
+      low: [1, 2]
+      high: [4, 5]
+      ignored: [3]
+    mid_low:
+      low: [1, 2, 3]
+      high: [4, 5]
+      ignored: []

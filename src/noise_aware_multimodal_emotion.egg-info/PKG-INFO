@@ -1,0 +1,73 @@
+Metadata-Version: 2.4
+Name: noise-aware-multimodal-emotion
+Version: 0.1.0
+Summary: Research scaffold for noise-aware speech-physiology emotion recognition.
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: numpy<2.5,>=1.26
+Requires-Dist: pyyaml
+Requires-Dist: torch
+Requires-Dist: transformers
+Provides-Extra: dev
+Requires-Dist: mypy; extra == "dev"
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: ruff; extra == "dev"
+
+# Noise-Aware Multimodal Emotion Recognition
+
+本项目旨在研究噪声条件下的语音–生理多模态情感识别。模型的长期目标是联合利用带噪
+语音 waveform 与 ECG、BVP、EDA、TEMP 等外周生理时序，预测 arousal 和 valence。
+
+语音和生理是两个平等的情感模态：生理不是语音的单向补偿，融合机制也不会把固定平均
+作为最终方案。本项目不是语音增强系统，不预测干净语音、不输出去噪波形，也不进行
+source separation。
+
+## 当前状态
+
+当前仅完成阶段 0 的工程骨架、长期规则、软件规格、配置结构和包导入测试。尚未实现真实
+神经网络、Dataset、数据预处理、训练流程或评估流程，因此项目目前不能训练，也不能用于
+真实数据。
+
+## Python 环境
+
+要求 Python 3.11 或更高版本。建议在当前项目目录创建并激活独立虚拟环境，然后执行
+editable install：
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+```
+
+以上命令不需要激活虚拟环境，并确保依赖只安装到当前项目的 `.venv`。如果本机使用其他
+受支持的 Python 版本，请相应调整第一条命令。不要在未经确认的全局环境中安装项目依赖。
+
+## 检查命令
+
+完成 editable install 后，可运行：
+
+```powershell
+.\.venv\Scripts\python.exe -c "import emotion_model; print(emotion_model.__version__)"
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m mypy src
+```
+
+测试必须离线执行；后续 WavLM 单元测试只允许使用本地创建的 tiny 配置，不下载预训练
+权重。
+
+## 后续实现顺序
+
+后续阶段计划依次覆盖：
+
+1. 公共数据契约、mask 与数值稳定工具；
+2. 标签协议、quadrant 概率推导和损失；
+3. 生理时序分支；
+4. WavLM 语音时序分支；
+5. 质量先验与有界 learned gate score；
+6. 默认 fusion-token 动态融合；
+7. 多模态分类模型；
+8. 可选双向跨模态注意力消融后端；
+9. 数据适配、独立切分、训练和评估流程。
+
+这些内容均尚未实现，只有在对应阶段被明确要求后才会加入。

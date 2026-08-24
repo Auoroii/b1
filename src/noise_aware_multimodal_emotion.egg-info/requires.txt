@@ -1,0 +1,9 @@
+numpy<2.5,>=1.26
+pyyaml
+torch
+transformers
+
+[dev]
+mypy
+pytest
+ruff
